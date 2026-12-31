@@ -265,25 +265,34 @@ const za=i?9.4:7.9;prev={x:x+Math.sin(yaw)*za,z:-q+Math.cos(yaw)*za};ps=q})}
 const PUTIH=0xf1f1ee,OR=0xf37021,MERAH=0xc8161d,KACA=0x14212d,GELAP=0x2b2f33,model={};
 for(const m of [...loco.children])if(m.name!='bogie'&&m!==api&&!(m.geometry&&m.geometry.type=='PlaneGeometry'&&m.position.y<.5))loco.remove(m);
 function plat(g,t,w,x,y,z,ry){const n=label(t,w,'#141618');n.position.set(x,y,z);n.rotation.y=ry;g.add(n)}
-function kabin(g,zf,zb,miring,tinggi,no){const d=Math.sign(zb-zf);prisma(g,[[zf,1.7],[zb,1.7],[zb,4.25],[zb-d*.25,4.45],[zf+d*(miring+.25),4.45],[zf+d*miring,4.3],[zf,tinggi]],3,PUTIH,true);
-const t=4.3-tinggi,su=Math.atan2(miring,t),ym=tinggi+t/2,zm=zf+d*miring/2;
-for(const x of[-.7,.7]){box(g,1.3,t*.92,.05,GELAP,x,ym,zm-d*.17).rotation.x=-d*su;box(g,1.12,t*.72,.05,KACA,x,ym,zm-d*.2).rotation.x=-d*su;
-const w=box(g,.03,t*.55,.03,0x0b0c0d,x-.15,ym-t*.1,zm-d*.25);w.rotation.set(-d*su,0,-.7)}
-box(g,.8,.3,.35,PUTIH,0,4.62,zf+d*(miring+.3));for(const x of[-.2,.2])add(g,sph,new T.MeshBasicMaterial({color:0xfff6b0}),x,4.62,zf+d*(miring+.1));
-box(g,3.02,.75,.08,MERAH,0,2.08,zf-d*.17);plat(g,no,1.5,0,tinggi-.22,zf-d*.19,d>0?Math.PI:0);
-for(const x of[-1.15,1.15]){add(g,sph,new T.MeshBasicMaterial({color:0xfff6b0}),x,2.6,zf-d*.18);add(g,sph,new T.MeshBasicMaterial({color:0xff3322}),x,2.2,zf-d*.2).scale.setScalar(.7)}
-const xs=(zf+zb)/2+d*.25;for(const x of[-1,1]){box(g,.04,.95,1.35,GELAP,x*1.66,3.55,xs);box(g,.05,.75,.55,KACA,x*1.67,3.55,xs-.32);box(g,.05,.75,.55,KACA,x*1.67,3.55,xs+.32);
-box(g,.04,2.2,.6,0xdcdcd8,x*1.66,2.85,zb-d*.45);for(const q of[.12,.78])box(g,.06,2,.05,0xf4f4f4,x*1.7,2.7,zb-d*q)}
-add(g,new T.CylinderGeometry(.14,.05,.6,12),0x9aa0a4,.7,4.75,zf+d*(miring+.8)).rotation.x=-d*Math.PI/2}
+// kulit kabin bersudut: disambung dari irisan [z, setengahLebar, yBahu, yAtap]
+function kulit(g,iris){const R=iris.map(([z,w,y1,y2])=>[[-w,1.7,z],[w,1.7,z],[w,y1,z],[w*.8,y2,z],[-w*.8,y2,z],[-w,y1,z]]),v=[];
+for(let i=1;i<R.length;i++)for(let j=0;j<6;j++){const k=(j+1)%6;for(const p of[R[i-1][j],R[i-1][k],R[i][k],R[i-1][j],R[i][k],R[i][j]])v.push(...p)}
+for(const r of[R[0],R[R.length-1]])for(let j=1;j<5;j++)v.push(...r[0],...r[j],...r[j+1]);
+const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.computeVertexNormals();add(g,geo,new T.MeshStandardMaterial({color:PUTIH,side:2,roughness:.45}),0,0,0)}
+function lampu(g,x,y,z,r,c){add(g,new T.CylinderGeometry(r*1.35,r*1.35,.05,18),GELAP,x,y,z).rotation.x=Math.PI/2;add(g,new T.CylinderGeometry(r,r,.08,18),new T.MeshBasicMaterial({color:c}),x,y,z).rotation.x=Math.PI/2}
+function kabin(g,zf,zb,miring,tinggi,no){const d=Math.sign(zb-zf),t=4.3-tinggi,su=Math.atan2(miring,t),pj=Math.hypot(miring,t);
+kulit(g,[[zf,1.25,tinggi-.12,tinggi],[zf+d*miring,1.3,4.12,4.3],[zf+d*(miring+.55),1.53,4.15,4.46],[zb,1.53,4.15,4.46]]);
+const kaca=(w,h,x,o,c,v)=>{const m=box(g,w,h,.02,c,x,tinggi+t*(v||.5)+Math.sin(su)*o,zf+d*miring*(v||.5)-d*Math.cos(su)*o);m.rotation.x=d*su;return m};
+for(const x of[-.47,.47]){kaca(.86,pj*.82,x,.012,0x0b0d0f);kaca(.74,pj*.66,x,.028,KACA);kaca(.025,pj*.45,x-.1,.05,0x050505,.4).rotation.z=-.75}
+box(g,.62,.27,.22,GELAP,0,4.42,zf+d*(miring+.02));for(const x of[-.15,.15])lampu(g,x,4.42,zf+d*(miring-.11),.09,0xfff6b0);
+box(g,2.52,.85,.06,MERAH,0,2.12,zf-d*.02);for(const x of[-.92,.92]){lampu(g,x,2.32,zf-d*.07,.11,0xfff6b0);lampu(g,x,1.98,zf-d*.07,.09,0xff2a1a)}
+plat(g,no,1.25,0,tinggi-.24,zf-d*.03,d>0?Math.PI:0);
+for(const x of[-1.1,1.1])box(g,.04,.75,.04,0xf4f4f4,x,2.95,zf-d*.09);box(g,2.3,.04,.04,0xf4f4f4,0,2.62,zf-d*.09);
+const c=(zf+d*(miring+.55)+zb)/2;for(const x of[-1,1]){const sx=x*1.54,ry=x<0?-Math.PI/2:Math.PI/2;
+for(const q of[-.34,.34]){box(g,.02,.82,.62,0x0b0d0f,sx,3.55,c+q-d*.25);box(g,.025,.68,.5,KACA,x*1.545,3.55,c+q-d*.25)}
+plat(g,no,1.2,x*1.56,2.78,c-d*.25,ry);box(g,.02,2.35,.62,0xd6d7d3,sx,2.92,zb-d*.42);box(g,.025,.55,.4,KACA,x*1.545,3.6,zb-d*.42);
+for(const q of[.06,.78])box(g,.04,2,.04,0xf4f4f4,x*1.58,2.7,zb-d*q)}
+add(g,new T.CylinderGeometry(.13,.05,.55,12),0x8b9196,.75,4.62,zf+d*(miring+.85)).rotation.x=d*Math.PI/2}
 const garis=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=256;const g=c.getContext('2d');g.strokeStyle='rgba(30,34,38,.55)';g.lineWidth=3;
 for(let x=6,i=0;x<1000;x+=78,i++){g.strokeRect(x,10,70,234);g.fillStyle='#333';g.fillRect(x+56,130,6,22);if(i%3==1)for(let y=24;y<112;y+=9){g.fillStyle='rgba(30,34,38,.7)';g.fillRect(x+9,y,52,4)}}
 const t=new T.CanvasTexture(c);t.anisotropy=8;return new T.MeshStandardMaterial({map:t,transparent:true})})();
 function kap(g,z0,z1,w,h){const L=z1-z0,c=(z0+z1)/2;box(g,w,h-1.7,L,PUTIH,0,(h+1.7)/2,c);
-for(const x of[-1,1]){const p=prisma(g,[[z0+L*.12,1.95],[z1-.2,1.95],[z1-.2,3.35],[z0+L*.12+1.1,3.35]],.34,OR,true);p.position.x=x*(w/2-.13);
+for(const x of[-1,1]){const p=prisma(g,[[z0,1.95],[z0+L*.76,1.95],[z0+L*.62,3.4],[z0,3.4]],.34,OR,true);p.position.x=x*(w/2-.13);
 const q=add(g,new T.PlaneGeometry(L,h-1.75),garis,x*(w/2+.06),(h+1.75)/2,c);q.rotation.y=x*Math.PI/2}
 box(g,w*.92,.3,L*.4,0xd9dbd8,0,h+.12,z1-L*.25);for(let z=z1-L*.4;z<z1-.6;z+=1.5){add(g,new T.CylinderGeometry(w*.3,w*.3,.12,24),0x3d4247,0,h+.3,z);add(g,new T.TorusGeometry(w*.3,.05,8,24),0x1d2023,0,h+.38,z).rotation.x=Math.PI/2}
 box(g,.6,.4,.8,GELAP,0,h+.2,c-1)}
-function dasar(){const g=new T.Group();box(g,3.1,.35,15.8,GELAP,0,1.45,0);box(g,3.18,.3,15.8,MERAH,0,1.72,0);
+function dasar(){const g=new T.Group();box(g,3.1,.35,15.8,GELAP,0,1.45,0);box(g,3.14,.14,15.8,0x55595e,0,1.68,0);for(const e of[-1,1])box(g,3.18,.34,2.7,MERAH,0,1.7,e*6.55);
 const tk=add(g,new T.CylinderGeometry(.75,.75,4.4,24),0x34383d,0,1,0);tk.rotation.x=Math.PI/2;tk.scale.x=1.55;
 for(const e of[-1,1]){box(g,3.05,.75,.28,MERAH,0,1.2,e*7.95);prisma(g,[[-1.5,.45],[1.5,.45],[1.3,.95],[-1.3,.95]],.25,MERAH).position.z=e*8.05;
 box(g,.4,.3,.7,0x15171a,0,1.35,e*8.35);for(let x=-1.1;x<=1.1;x+=.3)if(Math.abs(x)>.3)add(g,new T.CylinderGeometry(.09,.09,.12,10),0x22262a,x,1.55,e*8.12).rotation.x=Math.PI/2;
