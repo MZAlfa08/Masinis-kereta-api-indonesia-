@@ -101,7 +101,7 @@ function prisma(p,pts,w,c,side){const sh=new T.Shape(pts.map(q=>new T.Vector2(q[
 const cyl=(r,h,n=20)=>{const g=new T.CylinderGeometry(r,r,h,n);g.rotateZ(Math.PI/2);return g};
 const tapak=cyl(.5,.16,28),flens=cyl(.57,.04,28),piring=cyl(.36,.18),hub=cyl(.13,.3,10),as=cyl(.08,1.7,8),wheels=[];
 const baja=new T.MeshStandardMaterial({color:0xaab0b6,metalness:.8,roughness:.3});
-function bogie(p,z,n){for(const x of[-1.02,1.02]){box(p,.14,.3,n*1.3+.3,0x24282c,x,1.12,z);for(let k=0;k<n;k++){const q=z+(k-(n-1)/2)*1.25;box(p,.2,.26,.36,0x3b4045,x,.95,q);for(let j=0;j<3;j++)add(p,new T.TorusGeometry(.11,.03,6,10),0x8a6d2a,x,1.3+j*.07,q).rotation.x=Math.PI/2}}
+function bogie(p,z,n){const bg=new T.Group();bg.name='bogie';bg.position.z=z;p.add(bg);p=bg;z=0;for(const x of[-1.02,1.02]){box(p,.14,.3,n*1.3+.3,0x24282c,x,1.12,z);for(let k=0;k<n;k++){const q=z+(k-(n-1)/2)*1.25;box(p,.2,.26,.36,0x3b4045,x,.95,q);for(let j=0;j<3;j++)add(p,new T.TorusGeometry(.11,.03,6,10),0x8a6d2a,x,1.3+j*.07,q).rotation.x=Math.PI/2}}
 box(p,2,.25,.6,0x24282c,0,1.15,z);
 for(let k=0;k<n;k++){const w=new T.Group();w.position.set(0,.98,z+(k-(n-1)/2)*1.25);p.add(w);add(w,as,0x555b60,0,0,0);
 for(const x of[-.75,.75]){const o=Math.sign(x);add(w,tapak,baja,x,0,0);add(w,flens,baja,x-o*.09,0,0);add(w,piring,0x3a3f44,x+o*.01,0,0);add(w,hub,0xc9a227,x+o*.05,0,0);
@@ -220,7 +220,7 @@ const dx=tx-o.position.x,dz=tz-o.position.z,d=Math.hypot(dx,dz);if(d>.15){const 
 const a=jalan?Math.sin(t*7+w.f)*.5:0;o.children[0].rotation.x=a;o.children[1].rotation.x=-a}
 for(const k of ai){const i=Math.round(k.s/D),tahan=(tuj[i]??-4.2)>8&&Math.abs(pos-i*D)<450&&k.s-i*D>400&&k.s-i*D<460;
 if(!tahan&&!ai.some(b=>b!==k&&b.s<k.s&&k.s-b.s<230))k.s-=k.v*dt;if(k.s<-600)k.s=END+600;
-const XA=q=>cx(q)+4.2+(ke(q)==4.2?4.2*bel_(q):0);for(const u of k.u){const q=k.s+u.o;u.g.visible=Math.abs(q-pos)<800;u.g.position.set(XA(q),0,-q);u.g.rotation.y=Math.PI-Math.atan((XA(q+2)-XA(q-2))/4)}}}
+const XA=q=>cx(q)+4.2+(ke(q)==4.2?4.2*bel_(q):0);const tampak=Math.abs(k.s-pos)<900;for(const u of k.u)u.g.visible=tampak;if(tampak)susun(k.u,k.s+8,-1,XA);}}
 for(const m of[-51.2,51.2]){ribbon(m-7.5,m+7.5,.44,0x2f3235);ribbon(m-.15,m+.15,.47,0xf2c200);for(const e of[-7,7])ribbon(m+e-.1,m+e+.1,.47,0xeeeeee)
 many(new T.BoxGeometry(.2,.02,4),0xffffff,Math.ceil((END+600)/9)*2,(o,i)=>{const q=Math.floor(i/2)*9-200;o.position.set(cx(q)+m+(i%2?3.6:-3.6),.48,-q);o.rotation.y=-head(q)})}
 for(let k=0;k<52;k++){const x=[-55,-47.6,47.6,55][k%4];lalu.push({v:kendaraan(S,[0,1,0,2,1,3,0][k%7],warna[(k*3)%7]),x,arah:k%2?-1:1,s:-350+k*17.3,laju:8+(k%4)*1.5})}
@@ -231,8 +231,11 @@ function rentang(set,tampil){for(const c of set){c.m.visible=tampil;if(!tampil)c
 const sambungKita=buatSambung(units),sambungAI=ai.map(k=>buatSambung(k.u));
 // kobong: api dari cerobong saat throttle naik ke N3, N7, atau N8 (dorongan turbo)
 const api=new T.Group();api.position.set(0,4.75,1.8);loco.add(api);api.visible=false;let turbo=0,lamaN=0;
-const lidah=[...Array(18)].map((_,i)=>{const m=new T.Mesh(new T.ConeGeometry(.22,1.3,12),new T.MeshBasicMaterial({color:[0xff3d00,0xff9100,0xffe066][i%3],transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending}));m.position.set((rnd(i)-.5)*.6,.5,(rnd(i+9)-.5)*.6);api.add(m);return m});
-const asap=[...Array(34)].map(()=>{const m=new T.Mesh(sph,new T.MeshBasicMaterial({color:0x151515,transparent:true,depthWrite:false}));api.add(m);return m});
+function lembut(stops){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+for(let i=0;i<14;i++){const x=64+(rnd(i)-.5)*44,y=64+(rnd(i+20)-.5)*44,r=22+rnd(i+40)*20,l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,stops[0]);l.addColorStop(.55,stops[1]);l.addColorStop(1,stops[2]);g.fillStyle=l;g.fillRect(0,0,128,128)}return new T.CanvasTexture(c)}
+const tAsap=lembut(['rgba(40,38,36,.5)','rgba(25,24,23,.28)','rgba(20,20,20,0)']),tApi=lembut(['rgba(255,240,170,.55)','rgba(255,110,10,.3)','rgba(180,20,0,0)']);
+const butir=(n,map,blending)=>[...Array(n)].map(()=>{const m=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,blending}));api.add(m);return m});
+const asap=butir(70,tAsap,T.NormalBlending),lidah=butir(60,tApi,T.AdditiveBlending),nyalaApi=new T.PointLight(0xff7a1a,0,22);nyalaApi.position.y=1.5;api.add(nyalaApi);
 // kode 3-7-8: tahan sebentar di N3, lalu N7, lalu N8
 let diam=0,urut='',umur=-1;
 function bakar(t,dt){if(th!==lamaN){lamaN=th;diam=0}else{const dulu=diam;diam+=dt;if(dulu<.7&&diam>=.7){urut=(urut+th).slice(-3);if(urut==='378'&&umur<0){umur=0;urut='';say('Kode 378: asap cerobong menebal...')}}}
@@ -244,12 +247,23 @@ if(dulu<6&&umur>=6&&umur<11){say('Kobong! Turbo aktif.');if(ac){desis(2,.5,500);
 api.visible=true;turbo=umur>=6&&umur<11?1:0;
 // besar api: tidak ada, kecil, membesar, lalu padam
 const besar=umur<3?0:umur<6?.45:umur<11?Math.min(1.7,.45+(umur-6)*1.5):0;
-lidah.forEach((m,i)=>{m.visible=besar>0;const f=besar*(.6+.7*Math.abs(Math.sin(t*14+i*1.7)));m.scale.set(besar,f,besar);m.position.y=f*.65});
-const tebal=umur<11?Math.min(1,.4+umur/3):(13-umur)/2;
-asap.forEach((m,i)=>{const u=(t*.8+i/asap.length)%1;m.position.set(Math.sin(i*3+t)*u*1.2,.8+u*7,u*v*.3+(rnd(i)-.5));m.scale.setScalar(2+u*8);m.material.opacity=.85*tebal*(1-u)})}
+lidah.forEach((m,i)=>{m.visible=besar>0;const u=(t*(2.2+rnd(i)*1.5)+rnd(i+7))%1,sp=(.12+u*.55)*besar;
+m.position.set((rnd(i+1)-.5)*sp+Math.sin(t*11+i)*u*.25,u*(1.2+besar*2.4),(rnd(i+2)-.5)*sp+u*u*v*.06);
+const z=(.5+Math.sin(u*Math.PI)*.9)*besar;m.scale.set(z,z*1.45,1);m.material.opacity=1-u*u;m.material.color.setRGB(1,1-u*.55,1-u*.8)});
+nyalaApi.intensity=besar*(1.6+Math.sin(t*23)*.4+Math.sin(t*37)*.3);
+const tebal=umur<11?Math.min(1,.45+umur/3):(13-umur)/2;
+asap.forEach((m,i)=>{const u=(t*(.38+rnd(i)*.14)+i/asap.length)%1;m.position.set((rnd(i+3)-.5)*u*4+Math.sin(t*1.3+i)*u,.5+besar*1.6+u*10,u*(1.5+v*.55)+(rnd(i+4)-.5)*u*3);
+const z=1+u*7;m.scale.set(z,z,1);m.material.rotation=i+t*(rnd(i+5)-.5)*1.6;m.material.opacity=tebal*Math.min(1,u*8)*(1-u);const g=.35+u*.9;m.material.color.setRGB(g,g,g)})}
+function susun(list,s0,dir,FX){const k=q=>(FX(q+1.5)-FX(q-1.5))/3;let ps=s0,prev=null;
+list.forEach((u,i)=>{const h=i?6.5:4.5,depan=9.4;let q=i?ps-dir*((i>1?9.4:7.9)+depan+.6):s0,x,m,yaw;
+for(let n=0;n<4;n++){const a=FX(q+dir*h),b=FX(q-dir*h);x=(a+b)/2;m=(a-b)/(2*h*dir);yaw=(dir>0?0:Math.PI)-Math.atan(m);
+if(!i)break;const d=Math.hypot(x-Math.sin(yaw)*depan-prev.x,-q-Math.cos(yaw)*depan-prev.z);q+=dir*(d-.6)}
+u.g.position.set(x,0,-q);u.g.rotation.y=yaw;
+for(const c of u.g.children)if(c.name=='bogie')c.rotation.y=Math.atan(m)-Math.atan(k(q-dir*c.position.z));
+const za=i?9.4:7.9;prev={x:x+Math.sin(yaw)*za,z:-q+Math.cos(yaw)*za};ps=q})}
 (function loop(now){requestAnimationFrame(loop);const dt=Math.min(Math.max(0,((now||last)-last)/1000),.05);last=now||last;
 air+=(br-air)*dt*1.5;v+=(th*.25*(1-v/48)+(turbo>0?.45:0)-air*.7-.05-v*.004)*dt;v=Math.max(0,Math.min(120/3.6,v));pos=Math.min(END+20,pos+v*dt);if(pos>=END+20)v=0;
-for(const u of units){const s=pos-u.o;u.g.position.set(X(s),0,-s);u.g.rotation.y=-arah(s)}
+susun(units,pos-8,1,X);
 for(const w of wheels)w.rotation.x-=v*dt/.5;
 for(const d of doors)d.m.position.z+=((open?d.z+(d.z<0?1.3:-1.3):d.z)-d.m.position.z)*.08;
 if(ac){const ct=ac.currentTime;if(rek){rek.g.gain.setTargetAtTime(nyala?(1.3+th*.1)*(hn?.4:1):0,ct,.5);rek.src.playbackRate.setTargetAtTime(1+th*.045,ct,1.8)}eng[0].playbackRate.setTargetAtTime(nyala?.85+th*.14:.35,ct,1.6);eng[1].frequency.setTargetAtTime(500+th*190,ct,2.5);eng[2].gain.setTargetAtTime(rek?0:th*.004,ct,2);filt.frequency.value=500+th*100;engG.gain.setTargetAtTime(nyala&&!rek?.9+th*.12:0,ct,.35);eng[3].forEach((o,i)=>o.frequency.setTargetAtTime([46,92.7][i]*(1+th*.12),ct,1.6));roll.gain.value=Math.min(.55,v*.022);
