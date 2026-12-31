@@ -170,7 +170,7 @@ kab.children.filter(m=>m.position.z<-6.9&&m.position.y>3.36).forEach(m=>{m.posit
 const hid=(w,hh,dd,c,x,y,z)=>{const m=box(kab,w,hh,dd,c,x,y,z);m.castShadow=false;return m};
 function moncong(p){const V=[[-1.52,1.85,-7.1],[1.52,1.85,-7.1],[1.52,3.28,-7.1],[-1.52,3.28,-7.1],[-1.05,1.85,-8.5],[1.05,1.85,-8.5],[1.05,2.98,-8.5],[-1.05,2.98,-8.5]],a=[];for(const[i,j,k,l]of[[4,5,6,7],[3,7,6,2],[0,4,7,3],[1,2,6,5]])for(const q of[i,j,k,i,k,l])a.push(...V[q]);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeVertexNormals();add(p,g,new T.MeshStandardMaterial({color:0xf5f5f3,side:2,roughness:.4}),0,0,0);
 box(p,2.14,.22,.06,0xf37021,0,2.62,-8.52);box(p,2.14,.1,.07,0x14477d,0,2.42,-8.52);for(const s of[-1,1]){const e=box(p,.09,.08,1.45,0xf37021,s*1.28,3.16,-7.8);e.rotation.set(.21,-s*.324,0);box(p,.2,.14,.08,0xfff6b0,s*.75,2.82,-8.53);box(p,.05,.4,.05,0xf2c200,s,3.18,-8.45)}box(p,2.05,.05,.05,0xf2c200,0,3.38,-8.45);box(p,.55,.04,.8,0x8a9099,0,3.15,-7.8).rotation.x=.21}
-moncong(kab);
+const hidung=new T.Group();kab.add(hidung);box(hidung,2.1,.5,1.35,0xf1f1ee,0,2.95,-7.8);box(hidung,2.14,.12,.08,0xc8161d,0,2.8,-8.5);hidung.visible=false;kab.hidung=hidung;kab.miring=miring;miring.rotation.x=.08;
 for(const x of[-1.3,1.3]){hid(.3,.12,2.6,0xd8ddd2,x,4.62,-5.6).rotation.z=x>0?-.6:.6}
 const lcd=document.createElement('canvas');lcd.width=256;lcd.height=128;const lt=new T.CanvasTexture(lcd);
 for(const x of[.2,.9]){hid(.56,.34,.06,0x111111,x,3.34,-6.62).rotation.x=-.3;add(kab,new T.PlaneGeometry(.5,.28),new T.MeshBasicMaterial({map:lt}),x,3.35,-6.58).rotation.x=-.3}
@@ -305,13 +305,33 @@ box(g,.4,.3,.7,0x15171a,0,1.35,e*8.35);for(let x=-1.1;x<=1.1;x+=.3)if(Math.abs(x
 for(const x of[-1,1]){add(g,new T.CylinderGeometry(.2,.2,.4,16),GELAP,x*1.05,1.2,e*8.25).rotation.x=Math.PI/2;
 for(let k=0;k<3;k++)box(g,.4,.06,.5,GELAP,x*1.4,.7+k*.35,e*7.35)}}
 for(const x of[-1.55,1.55]){box(g,.05,.05,9.5,0xf4f4f4,x,2.8,1);for(let z=-3.5;z<=5.5;z+=1.5)box(g,.05,1,.05,0xf4f4f4,x,2.3,z)}return g}
-model[206]=dasar();kap(model[206],-5.2,5.2,2.55,4.3);kabin(model[206],-7.6,-5.2,.3,3.15,'CC 206 13 53');kabin(model[206],7.6,5.2,.3,3.15,'CC 206 13 53');
+model[206]=dasar();kap(model[206],-5.2,5.2,2.55,4.3);kabin(model[206],-7.6,-5.2,.08,3.15,'CC 206 13 53');kabin(model[206],7.6,5.2,.08,3.15,'CC 206 13 53');
 model[203]=dasar();kabin(model[203],-7.6,-4.6,.9,3.0,'CC 203 95 01');kap(model[203],-4.6,7.5,2.2,4.05);
 model[201]=dasar();const m1=model[201];prisma(m1,[[-7.55,1.75],[-6.1,1.75],[-6.1,3.3],[-7.25,3.3],[-7.55,3.0]],2.1,PUTIH,true);box(m1,.62,1.15,.04,0xdcdcd8,0,2.4,-7.72);
 
 for(const x of[-.22,.22])lampu(m1,x,3.08,-7.66,.11,0xfff6b0);
 kabin(m1,-6.1,-3.9,.1,3.45,'CC 201 83 31');kap(m1,-3.9,7.5,2.2,4.05);
+// detail bodi
+function rinci(g,z0,z1,w,h){const perak=0xaab0b4;
+for(const x of[-1,1]){const tepi=x*(w/2+.09);
+for(let z=z1-3.6;z<z1-.5;z+=1.1){box(g,.04,.62,.86,0x7e868b,tepi,h-.55,z);for(let y=0;y<6;y++)box(g,.07,.035,.82,0x2e3337,tepi,h-.83+y*.11,z)}
+for(let z=z0+.55;z<z1-.4;z+=.78){box(g,.05,.16,.04,GELAP,tepi,2.55,z);box(g,.05,.04,.12,perak,tepi,3.55,z+.3);box(g,.05,.04,.12,perak,tepi,2.05,z+.3)}
+box(g,.09,.07,z1-z0,0xc9ccc9,x*(w/2+.04),h-.06,(z0+z1)/2);
+for(const z of[-2.5,2.5]){add(g,new T.CylinderGeometry(.24,.24,1.5,16),0x4a5056,x*1.3,1.12,z).rotation.x=Math.PI/2;for(const e of[-.55,.55])add(g,new T.TorusGeometry(.25,.025,6,18),perak,x*1.3,1.12,z+e)}
+for(let z=-7;z<=7;z+=.7)box(g,.05,.07,.07,0xd5d8da,x*1.6,1.7,z);
+add(g,new T.CylinderGeometry(.13,.13,.12,14),perak,x*1.3,1,1.2).rotation.z=Math.PI/2}
+for(const e of[-1,1])for(const x of[-.75,-.5,.5,.75]){add(g,new T.TorusGeometry(.19,.035,8,14,Math.PI),0x111316,x,1.08,e*8.18).rotation.z=Math.PI;add(g,new T.CylinderGeometry(.05,.05,.14,8),0xd8c13a,x-.19,1.1,e*8.18)}
+for(let z=z0+.8;z<z1-.6;z+=1.05){box(g,w*.55,.05,.75,0xbfc2bf,0,h+.02,z);for(const x of[-.3,.3])box(g,.05,.07,.6,0x70777c,x,h+.06,z)}
+for(const x of[-w*.42,w*.42])box(g,.04,.04,z1-z0-1,perak,x,h+.17,(z0+z1)/2)}
+rinci(model[206],-5.2,5.2,2.55,4.3);rinci(model[203],-4.6,7.5,2.2,4.05);rinci(model[201],-3.9,7.5,2.2,4.05);
+// pantulan langit pada cat dan kaca
+{const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d'),l=q.createLinearGradient(0,0,0,128);for(const[p,w]of[[0,'#6fa8dd'],[.46,'#f2f6f8'],[.52,'#8a8f7c'],[1,'#3b4033']])l.addColorStop(p,w);q.fillStyle=l;q.fillRect(0,0,256,128);
+const t=new T.CanvasTexture(c),pm=new T.PMREMGenerator(R),env=pm.fromEquirectangular(t).texture;pm.dispose();
+for(const k in model)model[k].traverse(m=>{const a=m.material;if(a&&a.isMeshStandardMaterial){a.envMap=env;a.envMapIntensity=.55;a.roughness=Math.min(a.roughness,.42);a.needsUpdate=true}})}
 for(const k in model){loco.add(model[k]);model[k].visible=k=='206'}
+// kereta komputer memakai model loko yang sama, bergantian jenisnya
+ai.forEach((kereta,i)=>{const g=kereta.u[0].g;for(const m of [...g.children])if(m.name!='bogie'&&!(m.geometry&&m.geometry.type=='PlaneGeometry'&&m.position.y<.5))g.remove(m);
+const badan=model[['206','203','201'][i%3]].clone();badan.visible=true;g.add(badan)});
 let jeda=true,jumlah=12,volUtama=1;
 document.body.insertAdjacentHTML('beforeend',`<div id="menu"><div class="kartu"><h1>Masinis Nusantara 3D</h1>
 <div class="hal" id="h-utama"><button data-ke="main">▶ Play</button><button data-ke="depo">Depo</button><button data-ke="set">Setting</button></div>
@@ -322,7 +342,7 @@ document.body.insertAdjacentHTML('beforeend',`<div id="menu"><div class="kartu">
 $('top').insertAdjacentHTML('afterbegin','<button id="bm" style="float:right">Menu</button>');
 const tandai=b=>{for(const x of b.parentNode.children)x.classList.toggle('pilih',x===b)};
 $('bm').onclick=()=>{jeda=true;stop();$('menu').hidden=false};
-$('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{ke,w,g,l}=b.dataset;if(l){tandai(b);for(const k in model)model[k].visible=k===l}
+$('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{ke,w,g,l}=b.dataset;if(l){tandai(b);for(const k in model)model[k].visible=k===l;kab.hidung.visible=l==='201';kab.miring.rotation.x={206:.08,203:.6,201:.05}[l]}
 if(ke){view=ke==='depo'?1:0;yaw=pit=0;zoom=ke==='depo'?.75:1;document.body.classList.toggle('cab',view==0);$('menu').style.justifyContent=ke==='depo'?'flex-start':'center'}
 if(ke==='main'){jeda=false;$('menu').hidden=true;audio()}else if(ke)for(const h of['utama','depo','set'])$('h-'+h).hidden=h!==ke;
 if(w){tandai(b);const[c1,c2]=[[0xf37021,0x14477d],[0xc62828,0x7f1010],[0x2e9e57,0x135c33]][w];mat(0xf37021).color.set(c1);mat(0x14477d).color.set(c2)}
