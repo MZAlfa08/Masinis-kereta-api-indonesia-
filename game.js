@@ -272,13 +272,18 @@ for(const r of[R[0],R[R.length-1]])for(let j=1;j<5;j++)v.push(...r[0],...r[j],..
 const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.computeVertexNormals();add(g,geo,new T.MeshStandardMaterial({color:PUTIH,side:2,roughness:.45}),0,0,0)}
 function lampu(g,x,y,z,r,c){add(g,new T.CylinderGeometry(r*1.35,r*1.35,.05,18),GELAP,x,y,z).rotation.x=Math.PI/2;add(g,new T.CylinderGeometry(r,r,.08,18),new T.MeshBasicMaterial({color:c}),x,y,z).rotation.x=Math.PI/2}
 function kabin(g,zf,zb,miring,tinggi,no){const d=Math.sign(zb-zf),t=4.3-tinggi,su=Math.atan2(miring,t),pj=Math.hypot(miring,t);
-kulit(g,[[zf,1.25,tinggi-.12,tinggi],[zf+d*miring,1.3,4.12,4.3],[zf+d*(miring+.55),1.53,4.15,4.46],[zb,1.53,4.15,4.46]]);
-const kaca=(w,h,x,o,c,v)=>{const m=box(g,w,h,.02,c,x,tinggi+t*(v||.5)+Math.sin(su)*o,zf+d*miring*(v||.5)-d*Math.cos(su)*o);m.rotation.x=d*su;return m};
-for(const x of[-.47,.47]){kaca(.86,pj*.82,x,.012,0x0b0d0f);kaca(.74,pj*.66,x,.028,KACA);kaca(.025,pj*.45,x-.1,.05,0x050505,.4).rotation.z=-.75}
-box(g,.62,.27,.22,GELAP,0,4.42,zf+d*(miring+.02));for(const x of[-.15,.15])lampu(g,x,4.42,zf+d*(miring-.11),.09,0xfff6b0);
-box(g,2.52,.85,.06,MERAH,0,2.12,zf-d*.02);for(const x of[-.92,.92]){lampu(g,x,2.32,zf-d*.07,.11,0xfff6b0);lampu(g,x,1.98,zf-d*.07,.09,0xff2a1a)}
+kulit(g,[[zf,1.46,tinggi-.06,tinggi],[zf+d*miring,1.4,4.14,4.32],[zf+d*(miring+.55),1.53,4.15,4.46],[zb,1.53,4.15,4.46]]);
+// dua kaca depan terpisah, sudut luar atas terpotong
+const bidang=(pts,o,c,halus)=>{const geo=new T.ShapeGeometry(new T.Shape(pts.map(([x,v])=>new T.Vector2(x,(v-.5)*pj))));
+const m=add(g,geo,new T.MeshStandardMaterial({color:c,side:2,roughness:halus,metalness:.35}),0,tinggi+t*.5+Math.sin(su)*o,zf+d*miring*.5-d*Math.cos(su)*o);m.rotation.x=d*su};
+for(const k of[-1,1]){const P=(a)=>a.map(([x,v])=>[x*k,v]);
+bidang(P([[.09,.1],[1.33,.1],[1.33,.66],[1.12,.92],[.09,.92]]),.02,0x0b0d0f,.6);
+bidang(P([[.17,.17],[1.25,.17],[1.25,.63],[1.07,.85],[.17,.85]]),.035,0x4a6f8c,.12);
+bidang(P([[.55,.18],[.59,.18],[.9,.6],[.86,.61]]),.05,0x08090a,.5)}
+box(g,.85,.34,.34,PUTIH,0,4.55,zf+d*(miring+.08));for(const x of[-.15,.15])lampu(g,x*1.3,4.56,zf+d*(miring-.11),.11,0xfff6b0);
+box(g,2.92,.04,.03,0x9aa0a4,0,2.62,zf-d*.02);for(const x of[-.92,.92]){lampu(g,x,2.32,zf-d*.07,.11,0xfff6b0);lampu(g,x,1.98,zf-d*.07,.09,0xff2a1a)}
 plat(g,no,1.25,0,tinggi-.24,zf-d*.03,d>0?Math.PI:0);
-for(const x of[-1.1,1.1])box(g,.04,.75,.04,0xf4f4f4,x,2.95,zf-d*.09);box(g,2.3,.04,.04,0xf4f4f4,0,2.62,zf-d*.09);
+
 const c=(zf+d*(miring+.55)+zb)/2;for(const x of[-1,1]){const sx=x*1.54,ry=x<0?-Math.PI/2:Math.PI/2;
 for(const q of[-.34,.34]){box(g,.02,.82,.62,0x0b0d0f,sx,3.55,c+q-d*.25);box(g,.025,.68,.5,KACA,x*1.545,3.55,c+q-d*.25)}
 plat(g,no,1.2,x*1.56,2.78,c-d*.25,ry);box(g,.02,2.35,.62,0xd6d7d3,sx,2.92,zb-d*.42);box(g,.025,.55,.4,KACA,x*1.545,3.6,zb-d*.42);
@@ -294,15 +299,17 @@ box(g,w*.92,.3,L*.4,0xd9dbd8,0,h+.12,z1-L*.25);for(let z=z1-L*.4;z<z1-.6;z+=1.5)
 box(g,.6,.4,.8,GELAP,0,h+.2,c-1)}
 function dasar(){const g=new T.Group();box(g,3.1,.35,15.8,GELAP,0,1.45,0);box(g,3.14,.14,15.8,0x55595e,0,1.68,0);for(const e of[-1,1])box(g,3.18,.34,2.7,MERAH,0,1.7,e*6.55);
 const tk=add(g,new T.CylinderGeometry(.75,.75,4.4,24),0x34383d,0,1,0);tk.rotation.x=Math.PI/2;tk.scale.x=1.55;
-for(const e of[-1,1]){box(g,3.05,.75,.28,MERAH,0,1.2,e*7.95);prisma(g,[[-1.5,.45],[1.5,.45],[1.3,.95],[-1.3,.95]],.25,MERAH).position.z=e*8.05;
+for(const e of[-1,1]){box(g,3.14,.85,.3,MERAH,0,1.32,e*7.95);box(g,2.5,.24,.06,GELAP,0,1.5,e*8.12);
+for(let x=-1.35;x<=1.35;x+=.3)box(g,.07,.5,.08,0x7d0b10,x,.68,e*8.2);prisma(g,[[-1.5,.45],[1.5,.45],[1.3,.95],[-1.3,.95]],.25,MERAH).position.z=e*8.05;
 box(g,.4,.3,.7,0x15171a,0,1.35,e*8.35);for(let x=-1.1;x<=1.1;x+=.3)if(Math.abs(x)>.3)add(g,new T.CylinderGeometry(.09,.09,.12,10),0x22262a,x,1.55,e*8.12).rotation.x=Math.PI/2;
-for(const x of[-1,1]){add(g,new T.CylinderGeometry(.2,.2,.4,16),GELAP,x*1.05,1.2,e*8.25).rotation.x=Math.PI/2;box(g,.05,.9,.05,0xf4f4f4,x*1.4,2.3,e*8.1);
-for(let k=0;k<3;k++)box(g,.4,.06,.5,GELAP,x*1.4,.7+k*.35,e*7.35)}box(g,2.85,.05,.05,0xf4f4f4,0,2.75,e*8.1)}
+for(const x of[-1,1]){add(g,new T.CylinderGeometry(.2,.2,.4,16),GELAP,x*1.05,1.2,e*8.25).rotation.x=Math.PI/2;
+for(let k=0;k<3;k++)box(g,.4,.06,.5,GELAP,x*1.4,.7+k*.35,e*7.35)}}
 for(const x of[-1.55,1.55]){box(g,.05,.05,9.5,0xf4f4f4,x,2.8,1);for(let z=-3.5;z<=5.5;z+=1.5)box(g,.05,1,.05,0xf4f4f4,x,2.3,z)}return g}
-model[206]=dasar();kap(model[206],-5.2,5.2,2.55,4.3);kabin(model[206],-7.6,-5.2,.45,3.25,'CC 206 13 53');kabin(model[206],7.6,5.2,.45,3.25,'CC 206 13 53');
-model[203]=dasar();kabin(model[203],-7.6,-4.6,1.15,2.95,'CC 203 95 01');kap(model[203],-4.6,7.5,2.2,4.05);
-model[201]=dasar();const m1=model[201];box(m1,2.3,1.5,1.5,PUTIH,0,2.6,-6.85);box(m1,2.34,.8,.08,MERAH,0,2.25,-7.63);box(m1,.7,1.3,.04,0xdcdcd8,0,2.6,-7.66);
-for(const x of[-.22,.22])add(m1,sph,new T.MeshBasicMaterial({color:0xfff6b0}),x,3.5,-7.55);
+model[206]=dasar();kap(model[206],-5.2,5.2,2.55,4.3);kabin(model[206],-7.6,-5.2,.3,3.15,'CC 206 13 53');kabin(model[206],7.6,5.2,.3,3.15,'CC 206 13 53');
+model[203]=dasar();kabin(model[203],-7.6,-4.6,.9,3.0,'CC 203 95 01');kap(model[203],-4.6,7.5,2.2,4.05);
+model[201]=dasar();const m1=model[201];prisma(m1,[[-7.55,1.75],[-6.1,1.75],[-6.1,3.3],[-7.25,3.3],[-7.55,3.0]],2.1,PUTIH,true);box(m1,.62,1.15,.04,0xdcdcd8,0,2.4,-7.72);
+
+for(const x of[-.22,.22])lampu(m1,x,3.08,-7.66,.11,0xfff6b0);
 kabin(m1,-6.1,-3.9,.1,3.45,'CC 201 83 31');kap(m1,-3.9,7.5,2.2,4.05);
 for(const k in model){loco.add(model[k]);model[k].visible=k=='206'}
 let jeda=true,jumlah=12,volUtama=1;
