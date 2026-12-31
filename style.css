@@ -12,3 +12,9 @@ canvas{display:block}
 button{border:0;border-radius:6px;padding:8px 4px;font-weight:700;background:#dfe6ea;color:#14212b;box-shadow:0 3px 0 #6d7a83}
 .frame{position:fixed;background:#2b343a;pointer-events:none;z-index:1;display:none}
 .cab .frame{display:block}
+#menu{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(8,18,30,.55)}
+#menu[hidden],.hal[hidden]{display:none}
+.kartu{width:min(340px,90vw);max-height:90vh;overflow:auto;background:#0f2a48;border:3px solid #f37021;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.kartu h1{margin:0;font-size:22px}.hal{display:flex;flex-direction:column;gap:10px}
+.kartu button{padding:12px}.kartu button.pilih{background:#ffc94d}
+.baris{display:flex;gap:6px}.baris button{flex:1}
