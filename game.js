@@ -232,11 +232,21 @@ const sambungKita=buatSambung(units),sambungAI=ai.map(k=>buatSambung(k.u));
 // kobong: api dari cerobong saat throttle naik ke N3, N7, atau N8 (dorongan turbo)
 const api=new T.Group();api.position.set(0,4.75,1.8);loco.add(api);api.visible=false;let turbo=0,lamaN=0;
 const lidah=[...Array(18)].map((_,i)=>{const m=new T.Mesh(new T.ConeGeometry(.22,1.3,12),new T.MeshBasicMaterial({color:[0xff3d00,0xff9100,0xffe066][i%3],transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending}));m.position.set((rnd(i)-.5)*.6,.5,(rnd(i+9)-.5)*.6);api.add(m);return m});
-const asap=[...Array(14)].map(()=>{const m=new T.Mesh(sph,new T.MeshBasicMaterial({color:0x222222,transparent:true,depthWrite:false}));api.add(m);return m});
-function bakar(t,dt){if(th>lamaN&&[3,7,8].includes(th)){turbo={3:2,7:3.5,8:5}[th];say('Kobong! Turbo aktif di N'+th+'.');if(ac){desis(1.6,.45,500);for(let j=0;j<5;j++)tone(500+j*380,j*.12,.5,'sine',.09)}}
-lamaN=th;if(!th)turbo=0;turbo=Math.max(0,turbo-dt);api.visible=turbo>0;if(!api.visible)return;
-const kuat=th==8?1.5:th==7?1.2:.8;lidah.forEach((m,i)=>{const f=kuat*(.5+.8*Math.abs(Math.sin(t*14+i*1.7)));m.scale.set(kuat,f,kuat);m.position.y=f*.65});
-asap.forEach((m,i)=>{const u=(t*.9+i/14)%1;m.position.set(Math.sin(i*3+t)*u,1.6+u*5,u*v*.25);m.scale.setScalar(1.5+u*5);m.material.opacity=.55*(1-u)})}
+const asap=[...Array(34)].map(()=>{const m=new T.Mesh(sph,new T.MeshBasicMaterial({color:0x151515,transparent:true,depthWrite:false}));api.add(m);return m});
+// kode 3-7-8: tahan sebentar di N3, lalu N7, lalu N8
+let diam=0,urut='',umur=-1;
+function bakar(t,dt){if(th!==lamaN){lamaN=th;diam=0}else{const dulu=diam;diam+=dt;if(dulu<.7&&diam>=.7){urut=(urut+th).slice(-3);if(urut==='378'&&umur<0){umur=0;urut='';say('Kode 378: asap cerobong menebal...')}}}
+if(!th&&umur>=0&&umur<11)umur=11;
+if(umur<0){api.visible=false;turbo=0;return}
+const dulu=umur;umur+=dt;if(umur>=13){umur=-1;return}
+if(dulu<3&&umur>=3)say('Api mulai keluar dari cerobong.');
+if(dulu<6&&umur>=6&&umur<11){say('Kobong! Turbo aktif.');if(ac){desis(2,.5,500);for(let j=0;j<5;j++)tone(500+j*380,j*.12,.6,'sine',.1)}}
+api.visible=true;turbo=umur>=6&&umur<11?1:0;
+// besar api: tidak ada, kecil, membesar, lalu padam
+const besar=umur<3?0:umur<6?.45:umur<11?Math.min(1.7,.45+(umur-6)*1.5):0;
+lidah.forEach((m,i)=>{m.visible=besar>0;const f=besar*(.6+.7*Math.abs(Math.sin(t*14+i*1.7)));m.scale.set(besar,f,besar);m.position.y=f*.65});
+const tebal=umur<11?Math.min(1,.4+umur/3):(13-umur)/2;
+asap.forEach((m,i)=>{const u=(t*.8+i/asap.length)%1;m.position.set(Math.sin(i*3+t)*u*1.2,.8+u*7,u*v*.3+(rnd(i)-.5));m.scale.setScalar(2+u*8);m.material.opacity=.85*tebal*(1-u)})}
 (function loop(now){requestAnimationFrame(loop);const dt=Math.min(Math.max(0,((now||last)-last)/1000),.05);last=now||last;
 air+=(br-air)*dt*1.5;v+=(th*.25*(1-v/48)+(turbo>0?.45:0)-air*.7-.05-v*.004)*dt;v=Math.max(0,Math.min(120/3.6,v));pos=Math.min(END+20,pos+v*dt);if(pos>=END+20)v=0;
 for(const u of units){const s=pos-u.o;u.g.position.set(X(s),0,-s);u.g.rotation.y=-arah(s)}
