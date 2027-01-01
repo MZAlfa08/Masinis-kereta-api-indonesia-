@@ -76,6 +76,102 @@ B(5.2,1.05,2.5,black,0,1.1,0,.42);for(const z of[-1,1])cyl(.22,5,dark,0,1.5,z*1.
 root.rotation.y=Math.PI/2;root.scale.x=.86;
 buatCC206.garis=[orange,biru];
 const g=new T.Group();g.add(root);return g}
+// Model CC 201 92 04. Sumbu panjang asli X (depan +X), diputar ke -Z. Roda/bogie memakai bawaan game.
+function buatCC201(T){
+const S=new T.Group(),M={},mat=c=>M[c]||(M[c]=new T.MeshStandardMaterial({color:c,roughness:.45,metalness:.15}));
+const W=0xf2f1f3,O=0xcd5822,G=0x8c9296,D=0x50585c,K=0x17191c,RD=0x96121a,Y=0xf2f1f3,GL=0x22384a,RF=0x6a818f,CT=0x8c9faf,BG=0x627274,TK=0x7c878a,FR=0x343937;
+function add(g,c,x,y,z){const m=new T.Mesh(g,typeof c=='number'?mat(c):c);m.position.set(x,y,z);S.add(m);return m}
+const box=(w,h,d,c,x,y,z)=>add(new T.BoxGeometry(w,h,d),c,x,y,z);
+function cyl(r,l,c,x,y,z,axis){const m=add(new T.CylinderGeometry(r,r,l,12),c,x,y,z);if(axis=='z')m.rotation.x=Math.PI/2;if(axis=='x')m.rotation.z=Math.PI/2;return m}
+/* ukuran diambil dari piksel gambar samping (diperbesar 4x) */
+const X=p=>(p-710)/96,V=p=>.22+(368-p)/96;
+const bx=(a,b,t,u,d,c,z=0)=>box((b-a)/96,(u-t)/96,d,c,X((a+b)/2),V((t+u)/2),z);
+function prism(w,y0,y1,k,x0,x1,c){const s=new T.Shape([[-w,y0],[w,y0],[w,y1-k],[w-k*.6,y1-k*.25],[w-k*1.4,y1],[k*1.4-w,y1],[k*.6-w,y1-k*.25],[-w,y1-k]].map(p=>new T.Vector2(p[0],p[1])));const g=new T.ExtrudeGeometry(s,{depth:x1-x0,bevelEnabled:false});g.rotateY(Math.PI/2);g.translate(x0,0,0);return add(g,c,0,0,0)}
+function label(txt,w,h,x,y,z,ry,polos){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle='#17191c';if(!polos)g.fillRect(0,0,512,c.height);g.fillStyle=polos?'#000':'#fff';g.font='bold '+c.height*.62+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,c.height/2,490);add(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({transparent:!!polos,map:new T.CanvasTexture(c)}),x,y,z).rotation.y=ry}
+const lamps=[];
+function lamp(x,y,z,c){const m=new T.MeshBasicMaterial({color:c});cyl(.09,.07,K,x,y,z,'x');lamps.push([m,c]);cyl(.065,.09,m,x+Math.sign(x)*.012,y,z,'x')}
+
+/* kap panjang, atap, pita jingga (hanya di kap) */
+prism(.82,V(255),V(122),.22,X(135),X(1088),W);
+prism(.66,V(122),V(108),.06,X(140),X(1086),RF);
+for(const s of[1,-1]){
+ bx(143,1048,200,248,.015,O,s*.826);
+ for(let p=215;p<1080;p+=62){bx(p,p+2,128,252,.012,D,s*.832);bx(p+46,p+52,190,208,.03,K,s*.84)}
+ for(const [a,b,t,u] of[[400,440,158,187],[880,927,127,165],[150,280,208,238],[312,348,208,238]])bx(a,b,t,u,.025,K,s*.838);
+ const sw=box(.5,.045,.012,W,X(295),V(226),s*.855);sw.rotation.z=-.6;
+ for(const a of[800,965])for(let i=0;i<12;i++)bx(a,a+50,138+i*7,141+i*7,.02,G,s*.84);
+}
+for(const p of[230,330]){cyl(.36,.06,D,X(p),V(106),0);cyl(.3,.03,K,X(p),V(102),0);box(.6,.02,.04,G,X(p),V(100),0);box(.04,.02,.6,G,X(p),V(100),0)}
+bx(520,690,100,110,1,D);for(let p=530;p<690;p+=14)bx(p,p+6,97,101,.9,K);
+bx(760,800,96,110,.35,K);bx(900,960,101,110,.7,D);
+
+/* kabin */
+/* wajah kabin: bahu membulat seperti gambar tampak depan */
+function face(p,c){const g=new T.ExtrudeGeometry(new T.Shape(p.map(a=>new T.Vector2(a[0],a[1]))),{depth:X(1222)-X(1088),bevelEnabled:false});g.rotateY(Math.PI/2);g.translate(X(1088),0,0);add(g,c,0,0,0)}
+face([[-.97,V(255)],[.97,V(255)],[.97,2.5],[-.97,2.5]],mat(W));
+face([[-.97,2.5],[.97,2.5],[.82,2.72],[.6,2.88],[.36,2.97],[-.36,2.97],[-.6,2.88],[-.82,2.72]],[mat(W),mat(CT)]);
+for(const s of[1,-1]){
+ for(const [a,b] of[[1098,1124],[1132,1148],[1166,1180],[1186,1210]]){bx(a-3,b+3,150,196,.02,K,s*.978);bx(a,b,154,192,.02,GL,s*.986)}
+ 
+ label('CC 201 92 04',.82,.16,X(1155),V(224),s*.99,s>0?0:Math.PI);
+ label('Depo Induk SDT',.82,.12,X(1155),V(241),s*.99,s>0?0:Math.PI,true);
+ for(const p of[1090,1219])cyl(.018,1.1,W,X(p),V(200),s*1.02);
+}
+const F=X(1222);
+for(const s of[1,-1]){box(.03,.3,.43,K,F+.012,2.54,s*.255);box(.03,.25,.38,GL,F+.028,2.54,s*.255);const w=box(.02,.18,.018,K,F+.048,2.51,s*.24);w.rotation.x=s*.7;
+ box(.03,.4,.27,K,F+.012,2.3,s*.735)}
+for(const z of[.105,-.105]){cyl(.1,.05,TK,F+.03,2.82,z,'x');lamp(F+.075,2.82,z,0xfff3b0)}
+box(.12,.07,.76,K,F-.12,3.01,0);for(const z of[.32,-.32])cyl(.06,.22,K,F-.1,3.05,z,'x');
+
+/* hidung pendek */
+prism(.55,V(255),2.3,.07,F,X(1280),W);
+/* ujung kap panjang */
+const E=X(135);
+for(const z of[.13,-.13])lamp(E-.04,2.64,z,0xfff3b0);
+
+
+
+/* rangka dan pagar */
+bx(108,1305,252,272,2.1,FR);bx(108,1305,252,255,2.12,TK);
+for(const s of[1,-1]){
+ for(let p=120;p<1300;p+=30)cyl(.014,.02,K,X(p),V(263),s*1.06,'z');
+ for(const p of[112,150,182,1232,1265,1298])cyl(.022,.72,W,X(p),V(218),s*1);
+ for(const [a,b] of[[112,182],[1232,1298]])bx(a,b,182,185,.04,W,s*1);
+ cyl(.015,9.6,W,X(620),V(196),s*.93,'x');
+ for(let p=180;p<1090;p+=130)cyl(.015,.6,W,X(p),V(225),s*.93);
+ for(const p of[140,1270])for(let i=0;i<3;i++){bx(p-22,p+22,285+i*22,290+i*22,.22,K,s*.96);if(!i)for(const q of[-22,22])bx(p+q-2,p+q+2,272,340,.04,D,s*1.06)}
+}
+/* ujung merah, coupler, lampu merah */
+for(const [p,s] of[[108,-1],[1305,1]]){
+ const x=X(p);
+ 
+ prism(.75,.52,.95,.01,x-.14,x+.1,RD);box(.24,.62,1.98,RD,x-s*.02,1.22,0);
+ box(.45,.16,.24,K,x+s*.25,1.12,0);box(.14,.24,.34,D,x+s*.5,1.12,0);
+ for(const z of[.35,.6,-.35,-.6])cyl(.03,.4,K,x+s*.14,.95,z);
+ box(.05,.26,1.98,TK,x+s*.11,1.38,0);for(const z of[.8,-.8]){box(.03,.23,.25,K,x+s*.145,1.38,z);lamp(x+s*.17,1.38,z,0xf4f6e8)}
+ {const cv=document.createElement('canvas');cv.width=256;cv.height=128;const q=cv.getContext('2d');q.font='bold 72px Georgia, serif';q.textAlign='left';q.textBaseline='middle';let px=128-q.measureText('KAF').width/2;for(const [h,w] of[['K','#1746a2'],['A','#f07b16'],['F','#1746a2']]){q.fillStyle=w;q.fillText(h,px,68);px+=q.measureText(h).width}add(new T.PlaneGeometry(.36,.18),new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(cv)}),x+s*.165,1.38,0).rotation.y=s*Math.PI/2;add(new T.PlaneGeometry(1.5,.75),new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(cv)}),s>0?X(1280)+.015:E-.015,s>0?1.86:2.11,0).rotation.y=s*Math.PI/2}
+ [[.6,0xff2a20],[.43,0x22d94a],[.26,0xffffff]].forEach(([d,c])=>{for(const z of[d,-d]){cyl(.06,.03,K,x+s*.14,1.38,z,'x');const m=new T.MeshBasicMaterial({color:c});lamps.push([m,c]);cyl(.043,.04,m,x+s*.16,1.38,z,'x')}});
+}
+/* tangki BBM dan udara */
+bx(595,790,280,335,1.9,TK);
+for(const s of[1,-1]){cyl(.13,2.1,D,X(692),V(292),s*.98,'x');cyl(.07,.05,W,X(760),V(320),s*.97,'z')}
+{const cv=document.createElement('canvas');cv.width=256;cv.height=128;const q=cv.getContext('2d');q.font='bold 72px Georgia, serif';q.textBaseline='middle';let px=128-q.measureText('KAF').width/2;for(const [h,w] of[['K','#1746a2'],['A','#f07b16'],['F','#1746a2']]){q.fillStyle=w;q.fillText(h,px,68);px+=q.measureText(h).width}
+ for(const s of[1,-1])add(new T.PlaneGeometry(1.8,.9),new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(cv)}),X(660),2.34,s*.9).rotation.y=s>0?0:Math.PI}
+
+// gabungkan per material supaya ringan walau diklon ke kereta komputer
+const kumpul=new Map();
+for(const o of S.children){o.position.y-=.22;o.updateMatrix();const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;g.applyMatrix4(o.matrix);
+ const P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,multi=Array.isArray(o.material);
+ for(const r of multi?g.groups:[{start:0,count:P.count,materialIndex:0}]){const m=multi?o.material[r.materialIndex]:o.material;
+  if(!kumpul.has(m))kumpul.set(m,{p:[],n:[],u:[]});const k=kumpul.get(m);
+  for(let i=r.start;i<r.start+r.count;i++){const y=P.getY(i);k.p.push(P.getX(i),y>1.21?1.21+(y-1.21)*1.1:y,P.getZ(i));k.n.push(N.getX(i),N.getY(i),N.getZ(i));k.u.push(U.getX(i),U.getY(i))}}}
+const isi=new T.Group();
+kumpul.forEach((k,m)=>{
+ const g=new T.BufferGeometry();for(const[a,v,s]of[['position',k.p,3],['normal',k.n,3],['uv',k.u,2]])g.setAttribute(a,new T.Float32BufferAttribute(v,s));
+ const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=!m.transparent;isi.add(o)});
+// disesuaikan dengan ukuran lokomotif di game (panjang 15,8, dek y=1,75)
+isi.scale.set(1.267,1.54,1.55);isi.rotation.y=Math.PI/2;isi.position.y=1.75-1.21*1.54;
+const hasil=new T.Group();hasil.add(isi);return hasil}
 const T=THREE,$=i=>document.getElementById(i);
 const names=['Gambir','Cirebon','Semarang Tawang','Surabaya Pasar Turi','Surabaya Gubeng','Jember','Ketapang Banyuwangi'],D=2600,END=6*D;
 // jalur berkelok, lurus di sekitar stasiun
@@ -385,10 +481,7 @@ for(let k=0;k<3;k++)box(g,.4,.06,.5,GELAP,x*1.4,.7+k*.35,e*7.35)}}
 for(const x of[-1.55,1.55]){box(g,.05,.05,9.5,0xf4f4f4,x,2.8,1);for(let z=-3.5;z<=5.5;z+=1.5)box(g,.05,1,.05,0xf4f4f4,x,2.3,z)}return g}
 model[206]=buatCC206(T,mat);
 model[203]=dasar();kabin(model[203],-7.6,-4.6,.9,3.0,'CC 203 95 01');kap(model[203],-4.6,7.5,2.2,4.05);
-model[201]=dasar();const m1=model[201];prisma(m1,[[-7.55,1.75],[-6.1,1.75],[-6.1,3.3],[-7.25,3.3],[-7.55,3.0]],2.1,PUTIH,true);box(m1,.62,1.15,.04,0xdcdcd8,0,2.4,-7.72);
-
-for(const x of[-.22,.22])lampu(m1,x,3.08,-7.66,.11,0xfff6b0);
-kabin(m1,-6.1,-3.9,.1,3.45,'CC 201 83 31');kap(m1,-3.9,7.5,2.2,4.05);
+model[201]=buatCC201(T);
 // detail bodi
 function rinci(g,z0,z1,w,h){const perak=0xaab0b4;
 for(const x of[-1,1]){const tepi=x*(w/2+.09);
@@ -401,7 +494,7 @@ add(g,new T.CylinderGeometry(.13,.13,.12,14),perak,x*1.3,1,1.2).rotation.z=Math.
 for(const e of[-1,1])for(const x of[-.75,-.5,.5,.75]){add(g,new T.TorusGeometry(.19,.035,8,14,Math.PI),0x111316,x,1.08,e*8.18).rotation.z=Math.PI;add(g,new T.CylinderGeometry(.05,.05,.14,8),0xd8c13a,x-.19,1.1,e*8.18)}
 for(let z=z0+.8;z<z1-.6;z+=1.05){box(g,w*.55,.05,.75,0xbfc2bf,0,h+.02,z);for(const x of[-.3,.3])box(g,.05,.07,.6,0x70777c,x,h+.06,z)}
 for(const x of[-w*.42,w*.42])box(g,.04,.04,z1-z0-1,perak,x,h+.17,(z0+z1)/2)}
-rinci(model[203],-4.6,7.5,2.2,4.05);rinci(model[201],-3.9,7.5,2.2,4.05);
+rinci(model[203],-4.6,7.5,2.2,4.05);
 // pantulan langit pada cat dan kaca
 {const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d'),l=q.createLinearGradient(0,0,0,128);for(const[p,w]of[[0,'#6fa8dd'],[.46,'#f2f6f8'],[.52,'#8a8f7c'],[1,'#3b4033']])l.addColorStop(p,w);q.fillStyle=l;q.fillRect(0,0,256,128);
 const t=new T.CanvasTexture(c),pm=new T.PMREMGenerator(R),env=pm.fromEquirectangular(t).texture;pm.dispose();
