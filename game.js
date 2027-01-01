@@ -1,3 +1,81 @@
+// Model CC 206 13 53. Sumbu panjang asli X, diputar supaya searah rel (Z). Roda/bogie memakai bawaan game.
+function buatCC206(T,mat){
+const root=new T.Group();
+const M=c=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:.36,metalness:.18});
+const white=M(0xe8e9ea),grey=M(0x9da1a5),orange=M(0xf37021),biru=M(0x1b2558),black=M(0x1c1e21),dark=M(0x34383d),red=M(0xb3202a),glass=M(0x1d3444),yellow=M(0xfff2b0),steel=M(0x777c82);
+function add(g,m,x,y,z){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o}
+const lamp=new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff4c2,emissiveIntensity:.8});
+function soft(w,h,d,rad){const g=new T.BoxGeometry(1,1,1,5,5,5),P=g.attributes.position,N=g.attributes.normal,H=[w/2,h/2,d/2],c=Math.min(rad,w*.45,h*.45,d*.45),v=new T.Vector3(),q=new T.Vector3();
+ for(let i=0;i<P.count;i++){const a=[P.getX(i),P.getY(i),P.getZ(i)].map((t,k)=>{const j=Math.round((t+.5)*5);return[-H[k],c*.3-H[k],c-H[k],H[k]-c,H[k]-c*.3,H[k]][j]});
+  v.fromArray(a);q.set(...a.map((t,k)=>Math.max(c-H[k],Math.min(H[k]-c,t))));v.sub(q).normalize();N.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(c).add(q);P.setXYZ(i,v.x,v.y,v.z)}
+ return g}
+const B=(w,h,d,m,x,y,z=0,rad=.07)=>add(soft(w,h,d,rad),m,x,y,z);
+function cyl(r,h,m,x,y,z,ax){const o=add(new T.CylinderGeometry(r,r,h,20),m,x,y,z);if(ax=='z')o.rotation.x=Math.PI/2;if(ax=='x')o.rotation.z=Math.PI/2;return o}
+// rangka
+B(19.2,.42,3,black,0,1.74);B(19.2,.05,3.04,grey,0,1.97);
+// hood tengah
+B(13,1.15,2.2,orange,0,2.555);B(13,.99,2.2,white,0,3.625);B(13,.33,2.2,grey,0,4.285,0,.03);
+for(const s of[-1,1]){
+ for(let i=-6;i<=6;i+=.85){B(.04,1.9,.03,grey,i,3.07,s*1.115)}
+ // panel radiator, jendela kecil, kisi
+ for(const[x,y,w,h,m]of[[-5.8,2.92,.9,1.65,black],[-4.65,2.92,.9,1.65,black],[-3.7,3.45,.35,.5,black],[-3.7,2.75,.5,.7,black],[-2.65,3.75,.55,.4,black],[5.25,3.85,1,.65,dark]])B(w,h,.04,m,x,y,s*1.145);
+ for(let k=0;k<5;k++)B(.94,.03,.03,steel,5.25,3.61+k*.12,s*1.18);
+ // pintu & pegangan tegak
+ for(const x of[-6.15,-4.9,4.9,6.15])for(const[w,h,dx,y]of[[.05,1.4,-.25,2.7],[.05,1.4,.25,2.7],[.55,.05,0,3.4]])B(w,h,.05,white,x+dx,y,s*1.49);
+ // corak biru tua & garis putih
+ const tri=(pts,c,z)=>{const h=new T.Shape();pts.forEach((q,i)=>i?h.lineTo(...q):h.moveTo(...q));add(new T.ExtrudeGeometry(h,{depth:.01,bevelEnabled:false}),c===0x1b2558?biru:M(c),0,0,z-.005)};
+ tri([[-6.45,1.98],[-2.9,1.98],[-4.2,2.3],[-6.45,2.55]],0x1b2558,s*1.175);
+ tri([[-4.3,3.05],[-2.75,2.38],[-3.75,2.62]],0xffffff,s*1.18);
+}
+// atap: kipas & knalpot
+for(const x of[-4.6,-3.2,3.6]){cyl(.65,.03,dark,x,4.455,0);cyl(.15,.04,steel,x,4.46,0)}
+function label(t,w,h,col,x,y,z,ry){const c=document.createElement('canvas');c.width=2048;c.height=Math.round(2048*h/w);const g=c.getContext('2d');g.fillStyle=col;g.font='italic 900 '+c.height*.8+'px Arial';g.textAlign='center';g.textBaseline='middle';g.lineWidth=c.height*.045;g.lineJoin='round';g.textAlign='left';
+ const tw=g.measureText(t).width,fit=Math.min(1,1960/tw);g.translate(1024-tw*fit/2,c.height/2);g.scale(fit,1);let px=0;
+ for(const ch of t){const cc=t==='KAI'&&ch==='A'?'#e8701a':col;g.fillStyle=g.strokeStyle=cc;g.strokeText(ch,px,0);g.fillText(ch,px,0);px+=g.measureText(ch).width};const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.anisotropy=8;const o=add(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx,transparent:true}),x,y,z);o.rotation.y=ry}
+// dua kabin: profil samping diekstrusi
+function slab(pts,d,m,s){const h=new T.Shape();pts.forEach((p,i)=>i?h.lineTo(s*p[0],p[1]):h.moveTo(s*p[0],p[1]));const g=new T.ExtrudeGeometry(h,{depth:d-.05,bevelEnabled:true,bevelThickness:.025,bevelSize:.02,bevelOffset:-.02,bevelSegments:2});add(g,m,0,0,-d/2+.025)}
+for(const s of[-1,1]){
+ slab([[6.4,1.98],[9.3,1.98],[9.3,2.9],[6.4,2.9]],2.94,white,s);
+ slab([[6.4,2.9],[9.3,2.9],[9.3,3.4],[9.18,4.3],[9.0,4.45],[6.6,4.45],[6.4,4.3]],2.94,white,s);
+ for(const z of[-1,1]){
+  B(1.46,.62,.03,black,s*7.9,3.75,z*1.48);B(.62,.5,.03,glass,s*8.24,3.75,z*1.5);B(.62,.5,.03,glass,s*7.56,3.75,z*1.5);
+  B(.04,2.2,.02,grey,s*6.95,3.1,z*1.485);
+  label('KAI',1.55,.72,'#1d3f94',s*7.85,2.68,z*1.49,z>0?0:Math.PI);
+  B(1.5,.32,.02,black,s*7.85,3.17,z*1.48);label('CC 206 13 53',1.4,.24,'#ffffff',s*7.85,3.17,z*1.5,z>0?0:Math.PI);
+  label('DIPO INDUK SDT',1.2,.16,'#14222b',s*7.85,2.25,z*1.49,z>0?0:Math.PI);
+  // kaca depan miring
+  const w=B(.04,.54,1.12,glass,s*9.28,3.82,z*.7);w.rotation.z=s*.133;B(.04,.64,1.22,black,s*9.255,3.82,z*.7).rotation.z=s*.133;
+  // lampu
+  B(.07,.26,.4,grey,s*9.32,3.2,z*1.18);for(const d of[-.09,.09])cyl(.075,.05,lamp,s*9.36,3.2,z*1.18+d,'x');B(.16,.55,.14,red,s*9.25,2.2,z*1.57);
+  // buffer, tiang, tangga
+  cyl(.13,.16,black,s*9.69,1.3,z*1,'x');cyl(.23,.1,black,s*9.8,1.3,z*1,'x');
+  B(.05,.8,.05,white,s*9.52,2.4,z*1.4);
+  for(let k=0;k<3;k++)B(.4,.06,.35,steel,s*9.41,.75+k*.34,z*1.38);
+ }
+ for(const z of[-.68,.68]){cyl(.2,.12,grey,s*9.28,4.38,z,'x');cyl(.14,.06,lamp,s*9.36,4.38,z,'x')}for(const z of[-.16,.16])cyl(.14,.14,black,s*9.19,4.38,z,'x');
+ label('KAI',1.9,.85,'#1d3f94',s*9.31,2.82,0,s*Math.PI/2);
+ B(.34,.75,3,red,s*9.45,1.55);
+ B(.2,.22,.22,black,s*9.71,1.1);
+ B(.22,.6,3,red,s*9.51,.9);B(.04,.3,2.5,black,s*9.63,1.76);for(const z of[-.95,.95]){cyl(.11,.05,grey,s*9.66,1.76,z,'x');cyl(.075,.05,lamp,s*9.69,1.76,z,'x')}
+ for(const z of[-.6,-.43,-.26,-.09,.09,.26,.43,.6]){cyl(.065,.05,grey,s*9.66,1.76,z,'x');cyl(.04,.05,lamp,s*9.68,1.76,z,'x')}
+}
+// detail tambahan
+for(const s of[-1,1]){
+ for(let x=-2;x<=4;x+=.85){B(.05,.22,.05,steel,x+.62,2.75,s*1.14);B(.05,.22,.05,steel,x+.62,3.7,s*1.14)}
+ // tangki udara & pipa
+ cyl(.3,2.2,black,s*1.3,1.38,s*1.15,'x');
+ // cermin, klakson, penghapus kaca
+ for(const z of[-1,1]){B(.1,.38,.18,black,s*8.75,3.65,z*1.63);B(.05,.05,.2,black,s*8.75,3.65,z*1.52);
+  const w=B(.04,.34,.04,black,s*9.33,3.74,z*.7);w.rotation.x=z*.6}
+ B(.22,.08,2.5,white,s*9.2,4.3);
+ for(const z of[-.25,0,.25]){const h=add(new T.CylinderGeometry(.11,.04,.5,12),steel,s*7.6,4.52,z);h.rotation.z=-s*Math.PI/2}
+ 
+}
+// tangki bahan bakar
+B(5.2,1.05,2.5,black,0,1.1,0,.42);for(const z of[-1,1])cyl(.22,5,dark,0,1.5,z*1.25,'x');
+root.rotation.y=Math.PI/2;root.scale.x=.86;
+buatCC206.garis=[orange,biru];
+const g=new T.Group();g.add(root);return g}
 const T=THREE,$=i=>document.getElementById(i);
 const names=['Gambir','Cirebon','Semarang Tawang','Surabaya Pasar Turi','Surabaya Gubeng','Jember','Ketapang Banyuwangi'],D=2600,END=6*D;
 // jalur berkelok, lurus di sekitar stasiun
@@ -305,7 +383,7 @@ box(g,.4,.3,.7,0x15171a,0,1.35,e*8.35);for(let x=-1.1;x<=1.1;x+=.3)if(Math.abs(x
 for(const x of[-1,1]){add(g,new T.CylinderGeometry(.2,.2,.4,16),GELAP,x*1.05,1.2,e*8.25).rotation.x=Math.PI/2;
 for(let k=0;k<3;k++)box(g,.4,.06,.5,GELAP,x*1.4,.7+k*.35,e*7.35)}}
 for(const x of[-1.55,1.55]){box(g,.05,.05,9.5,0xf4f4f4,x,2.8,1);for(let z=-3.5;z<=5.5;z+=1.5)box(g,.05,1,.05,0xf4f4f4,x,2.3,z)}return g}
-model[206]=dasar();kap(model[206],-5.2,5.2,2.55,4.3);kabin(model[206],-7.6,-5.2,.08,3.15,'CC 206 13 53');kabin(model[206],7.6,5.2,.08,3.15,'CC 206 13 53');
+model[206]=buatCC206(T,mat);
 model[203]=dasar();kabin(model[203],-7.6,-4.6,.9,3.0,'CC 203 95 01');kap(model[203],-4.6,7.5,2.2,4.05);
 model[201]=dasar();const m1=model[201];prisma(m1,[[-7.55,1.75],[-6.1,1.75],[-6.1,3.3],[-7.25,3.3],[-7.55,3.0]],2.1,PUTIH,true);box(m1,.62,1.15,.04,0xdcdcd8,0,2.4,-7.72);
 
@@ -323,7 +401,7 @@ add(g,new T.CylinderGeometry(.13,.13,.12,14),perak,x*1.3,1,1.2).rotation.z=Math.
 for(const e of[-1,1])for(const x of[-.75,-.5,.5,.75]){add(g,new T.TorusGeometry(.19,.035,8,14,Math.PI),0x111316,x,1.08,e*8.18).rotation.z=Math.PI;add(g,new T.CylinderGeometry(.05,.05,.14,8),0xd8c13a,x-.19,1.1,e*8.18)}
 for(let z=z0+.8;z<z1-.6;z+=1.05){box(g,w*.55,.05,.75,0xbfc2bf,0,h+.02,z);for(const x of[-.3,.3])box(g,.05,.07,.6,0x70777c,x,h+.06,z)}
 for(const x of[-w*.42,w*.42])box(g,.04,.04,z1-z0-1,perak,x,h+.17,(z0+z1)/2)}
-rinci(model[206],-5.2,5.2,2.55,4.3);rinci(model[203],-4.6,7.5,2.2,4.05);rinci(model[201],-3.9,7.5,2.2,4.05);
+rinci(model[203],-4.6,7.5,2.2,4.05);rinci(model[201],-3.9,7.5,2.2,4.05);
 // pantulan langit pada cat dan kaca
 {const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d'),l=q.createLinearGradient(0,0,0,128);for(const[p,w]of[[0,'#6fa8dd'],[.46,'#f2f6f8'],[.52,'#8a8f7c'],[1,'#3b4033']])l.addColorStop(p,w);q.fillStyle=l;q.fillRect(0,0,256,128);
 const t=new T.CanvasTexture(c),pm=new T.PMREMGenerator(R),env=pm.fromEquirectangular(t).texture;pm.dispose();
@@ -345,7 +423,8 @@ $('bm').onclick=()=>{jeda=true;stop();$('menu').hidden=false};
 $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{ke,w,g,l}=b.dataset;if(l){tandai(b);for(const k in model)model[k].visible=k===l;kab.hidung.visible=l==='201';kab.miring.rotation.x={206:.08,203:.6,201:.05}[l]}
 if(ke){view=ke==='depo'?1:0;yaw=pit=0;zoom=ke==='depo'?.75:1;document.body.classList.toggle('cab',view==0);$('menu').style.justifyContent=ke==='depo'?'flex-start':'center'}
 if(ke==='main'){jeda=false;$('menu').hidden=true;audio()}else if(ke)for(const h of['utama','depo','set'])$('h-'+h).hidden=h!==ke;
-if(w){tandai(b);const[c1,c2]=[[0xf37021,0x14477d],[0xc62828,0x7f1010],[0x2e9e57,0x135c33]][w];mat(0xf37021).color.set(c1);mat(0x14477d).color.set(c2)}
+if(w){tandai(b);const[c1,c2]=[[0xf37021,0x14477d],[0xc62828,0x7f1010],[0x2e9e57,0x135c33]][w];mat(0xf37021).color.set(c1);mat(0x14477d).color.set(c2);
+buatCC206.garis.forEach((m,i)=>m.color.set(i?(w==0?0x1b2558:c2):c1).convertSRGBToLinear())}
 if(g){tandai(b);R.setPixelRatio([.75,1,Math.min(devicePixelRatio,2)][g]);sun.castShadow=g>0;onresize()}};
 $('rg').oninput=e=>{jumlah=+e.target.value;$('jg').textContent=jumlah;units.forEach((u,i)=>u.g.visible=i<=jumlah)};
 $('sv').oninput=e=>{volUtama=e.target.value/100;if(vol)vol.gain.value=1.9*volUtama};
