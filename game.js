@@ -1,3 +1,80 @@
+// Model CC 203 95 06. Roda/bogie memakai bawaan game.
+function buatCC203(T){
+const root=new T.Group();
+const M=c=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:.36,metalness:.18});
+const white=M(0xe8e9ea),grey=M(0x9da1a5),orange=M(0xe8701a),black=M(0x1c1e21),dark=M(0x34383d),red=M(0xb3202a),glass=M(0x1d3444),yellow=M(0xfff2b0),steel=M(0x777c82);
+function add(g,m,x,y,z){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o}
+const lamp=new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff4c2,emissiveIntensity:.8});
+function soft(w,h,d,rad){const g=new T.BoxGeometry(1,1,1,5,5,5),P=g.attributes.position,N=g.attributes.normal,H=[w/2,h/2,d/2],c=Math.min(rad,w*.45,h*.45,d*.45),v=new T.Vector3(),q=new T.Vector3();
+ for(let i=0;i<P.count;i++){const a=[P.getX(i),P.getY(i),P.getZ(i)].map((t,k)=>{const j=Math.round((t+.5)*5);return[-H[k],c*.3-H[k],c-H[k],H[k]-c,H[k]-c*.3,H[k]][j]});
+  v.fromArray(a);q.set(...a.map((t,k)=>Math.max(c-H[k],Math.min(H[k]-c,t))));v.sub(q).normalize();N.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(c).add(q);P.setXYZ(i,v.x,v.y,v.z)}
+ return g}
+const B=(w,h,d,m,x,y,z=0,rad=.07)=>add(soft(w,h,d,rad),m,x,y,z);
+function cyl(r,h,m,x,y,z,ax){const o=add(new T.CylinderGeometry(r,r,h,20),m,x,y,z);if(ax=='z')o.rotation.x=Math.PI/2;if(ax=='x')o.rotation.z=Math.PI/2;return o}
+function label(t,w,h,col,x,y,z,ry){const c=document.createElement('canvas');c.width=2048;c.height=Math.round(2048*h/w);const g=c.getContext('2d');g.fillStyle=col;g.font='italic 900 '+c.height*.8+'px Arial';g.textAlign='center';g.textBaseline='middle';g.lineWidth=c.height*.045;g.lineJoin='round';g.textAlign='left';
+ const tw=g.measureText(t).width,fit=Math.min(1,1960/tw);g.translate(1024-tw*fit/2,c.height/2);g.scale(fit,1);let px=0;
+ for(const ch of t){const cc=t==='KAI'&&ch==='A'?'#e8701a':col;g.fillStyle=g.strokeStyle=cc;g.strokeText(ch,px,0);g.fillText(ch,px,0);px+=g.measureText(ch).width};const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.anisotropy=8;const o=add(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx,transparent:true}),x,y,z);o.rotation.y=ry}
+const deck=M(0x4a5054),frame=M(0x2b3034),navy=M(0x1b3f8f),merah=M(0xc4161c),teal=M(0x1f6f8b);
+B(17.6,.3,3,deck,0,1.75);B(17.6,.05,3.04,grey,0,1.93);
+// hood panjang
+B(13.2,1.05,2.15,white,-1.9,2.45,0,.1);B(13.2,1.52,2.15,white,-1.9,3.67,0,.1);B(13.1,.12,2.15,grey,-1.9,4.47,0,.03);
+const datar=(pts,m,z)=>{const h=new T.Shape();pts.forEach((p,i)=>i?h.lineTo(...p):h.moveTo(...p));add(new T.ExtrudeGeometry(h,{depth:.012,bevelEnabled:false}),m,0,0,z-.006)};
+for(const s of[-1,1]){
+ // pita merah, ujung kiri meruncing
+ datar([[-8.45,2.75],[-6.4,2.75],[-7,3],[4.6,3],[4.6,1.98],[-6.2,1.98],[-8.45,2.6]],merah,s*1.085);
+ datar([[-8.45,1.98],[-6.2,1.98],[-8.45,2.45]],navy,s*1.1);
+ // kisi & lubang
+ for(const[x,y,w,h]of[[-7.15,2.34,1.9,.6],[-5.5,2.4,.55,.54],[-4.15,3.32,.6,.55],[1.42,2.9,.55,1.8],[2.72,3.72,.65,.65],[4.02,2.9,.72,1.8]]){
+  B(w,h,.04,dark,x,y,s*1.1);for(let yy=y-h/2+.08;yy<y+h/2;yy+=.11)B(w-.06,.025,.02,steel,x,yy,s*1.125)}
+ for(let x=-8.1;x<4.6;x+=.98){B(.022,2.1,.015,grey,x,3.0,s*1.09);B(.04,.13,.035,steel,x+.14,3.35,s*1.1)}
+ // corak gelombang
+ label('KAI',1.9,.8,'#1d3f94',0,3.5,s*1.12,s>0?0:Math.PI);
+ // pegangan & tangga
+ for(const x of[-8.7,-7.6,4.6,8.75]){B(.05,1.15,.05,grey,x,2.5,s*1.44)}
+ for(const[x,d]of[[-8.7,1],[8.75,-1]]){B(1.1,.05,.05,grey,x+d*.55,3.06,s*1.44);B(.12,.55,.16,merah,x,1.6,s*1.54);
+  for(let k=0;k<3;k++)B(.7,.06,.38,steel,x+d*.35,.65+k*.34,s*1.36);B(.06,.95,.06,deck,x+d*.7,1.1,s*1.52)}
+}
+for(const x of[-6.3,-4.4,-.6]){cyl(.6,.02,dark,x,4.535,0);cyl(.14,.03,steel,x,4.54,0)}
+
+// kabin dengan muka miring
+function prism(pts,d,m){const h=new T.Shape();pts.forEach((p,i)=>i?h.lineTo(...p):h.moveTo(...p));add(new T.ExtrudeGeometry(h,{depth:d-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelOffset:-.03,bevelSegments:3}),m,0,0,-d/2+.03)}
+prism([[4.6,1.93],[8.9,1.93],[8.9,2.9],[8.4,3.45],[7.5,4.45],[4.8,4.45],[4.6,4.25]],2.94,white);
+B(2.6,.1,2.9,grey,6.15,4.48,0,.04);
+const miring=Math.atan(.9/1);
+for(const s of[-1,1]){
+ datar([[5.86,3.46],[8.14,3.46],[7.56,4.18],[5.86,4.18]],black,s*1.478);
+ for(const q of[[[5.93,3.52],[6.63,3.52],[6.63,4.12],[5.93,4.12]],[[6.71,3.52],[7.38,3.52],[7.38,4.12],[6.71,4.12]],[[7.46,3.52],[8.02,3.52],[7.54,4.12],[7.46,4.12]]])datar(q,glass,s*1.49);
+ B(1.3,.25,.02,black,7,2.78,s*1.478);label('CC 203 95 06',1.22,.2,'#ffffff',7,2.78,s*1.495,s>0?0:Math.PI);
+ label('DIPO INDUK BD',1.15,.15,'#14222b',7,2.45,s*1.48,s>0?0:Math.PI);
+ // kaca depan: trapesium bersudut bulat, hitam, menempel di bidang miring
+ const kaca=new T.Group();kaca.position.set(8.4+.743*.012,3.45+.669*.012,0);
+ kaca.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,0,-1),new T.Vector3(-.669,.743,0),new T.Vector3(.743,.669,0)));root.add(kaca);
+ const pts=[[.11,.015],[1.38,.015],[1.38,.98],[.11,.98]],R0=.02,h=new T.Shape();
+ for(let i=0;i<4;i++){const q=new T.Vector2(...pts[i]),a=new T.Vector2(...pts[(i+3)%4]).sub(q).setLength(R0).add(q),b=new T.Vector2(...pts[(i+1)%4]).sub(q).setLength(R0).add(q);
+  i?h.lineTo(s*a.x,a.y):h.moveTo(s*a.x,a.y);h.quadraticCurveTo(s*q.x,q.y,s*b.x,b.y)}
+ kaca.add(new T.Mesh(new T.ShapeGeometry(h,16),new T.MeshStandardMaterial({color:black.color,roughness:.36,metalness:.18,side:T.DoubleSide})));
+ const g2=new T.Shape();[[.18,.095],[1.31,.095],[1.31,.9],[.18,.9]].forEach(([u,v],i)=>i?g2.lineTo(s*u,v):g2.moveTo(s*u,v));
+ const isi=new T.Mesh(new T.ShapeGeometry(g2),new T.MeshStandardMaterial({color:glass.color,roughness:.36,metalness:.18,side:T.DoubleSide}));isi.position.z=.005;kaca.add(isi);
+ const wiper=new T.Mesh(new T.BoxGeometry(.03,.4,.02),black);wiper.position.set(s*.55,.22,.02);wiper.rotation.z=-s*.5;kaca.add(wiper);
+ // lampu bawah
+ 
+}
+// lampu ganda atas, kedua ujung
+for(const[x,y,s]of[[7.55,4.5,1],[-8.52,4.0,-1]]){B(.18,.32,.66,black,x,y,0,.1);for(const z of[-.16,.16]){cyl(.14,.06,grey,x+s*.11,y,z,'x');cyl(.1,.05,lamp,x+s*.15,y,z,'x')}}
+// corak di muka depan & belakang
+label('KAI',1.5,.6,'#1d3f94',8.955,2.6,0,Math.PI/2);label('KAI',1.5,.6,'#1d3f94',-8.535,2.75,0,-Math.PI/2);
+// bumper
+for(const s of[-1,1]){const e=s*8.82;
+ B(.2,.22,2.9,black,e,1.72);for(const z of[-1.15,1.15]){cyl(.09,.05,grey,e+s*.11,1.72,z,'x');cyl(.06,.05,lamp,e+s*.14,1.72,z,'x')}
+ for(const z of[-.6,-.36,-.12,.12,.36,.6])cyl(.045,.05,steel,e+s*.11,1.72,z,'x');
+ B(.28,.75,2.75,merah,s*8.72,1.2);B(.24,.3,2.4,merah,s*8.76,.7);
+ B(.5,.22,.26,dark,s*9.1,1.2);B(.2,.34,.4,dark,s*9.38,1.2);
+ for(const z of[-.8,.8]){cyl(.05,.5,black,s*8.92,.95,z);B(.12,.28,.12,merah,s*8.85,.38,z)}
+}
+// tangki
+B(5.4,1.1,2.5,frame,0,1.07,0,.15);B(5,.3,2.2,deck,0,1.52);
+root.rotation.y=Math.PI/2;root.scale.x=.86;
+const g=new T.Group();g.add(root);return g}
 // Model CC 206 13 53. Sumbu panjang asli X, diputar supaya searah rel (Z). Roda/bogie memakai bawaan game.
 function buatCC206(T,mat){
 const root=new T.Group();
@@ -480,7 +557,7 @@ for(const x of[-1,1]){add(g,new T.CylinderGeometry(.2,.2,.4,16),GELAP,x*1.05,1.2
 for(let k=0;k<3;k++)box(g,.4,.06,.5,GELAP,x*1.4,.7+k*.35,e*7.35)}}
 for(const x of[-1.55,1.55]){box(g,.05,.05,9.5,0xf4f4f4,x,2.8,1);for(let z=-3.5;z<=5.5;z+=1.5)box(g,.05,1,.05,0xf4f4f4,x,2.3,z)}return g}
 model[206]=buatCC206(T,mat);
-model[203]=dasar();kabin(model[203],-7.6,-4.6,.9,3.0,'CC 203 95 01');kap(model[203],-4.6,7.5,2.2,4.05);
+model[203]=buatCC203(T);
 model[201]=buatCC201(T);
 // detail bodi
 function rinci(g,z0,z1,w,h){const perak=0xaab0b4;
@@ -494,7 +571,7 @@ add(g,new T.CylinderGeometry(.13,.13,.12,14),perak,x*1.3,1,1.2).rotation.z=Math.
 for(const e of[-1,1])for(const x of[-.75,-.5,.5,.75]){add(g,new T.TorusGeometry(.19,.035,8,14,Math.PI),0x111316,x,1.08,e*8.18).rotation.z=Math.PI;add(g,new T.CylinderGeometry(.05,.05,.14,8),0xd8c13a,x-.19,1.1,e*8.18)}
 for(let z=z0+.8;z<z1-.6;z+=1.05){box(g,w*.55,.05,.75,0xbfc2bf,0,h+.02,z);for(const x of[-.3,.3])box(g,.05,.07,.6,0x70777c,x,h+.06,z)}
 for(const x of[-w*.42,w*.42])box(g,.04,.04,z1-z0-1,perak,x,h+.17,(z0+z1)/2)}
-rinci(model[203],-4.6,7.5,2.2,4.05);
+
 // pantulan langit pada cat dan kaca
 {const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d'),l=q.createLinearGradient(0,0,0,128);for(const[p,w]of[[0,'#6fa8dd'],[.46,'#f2f6f8'],[.52,'#8a8f7c'],[1,'#3b4033']])l.addColorStop(p,w);q.fillStyle=l;q.fillRect(0,0,256,128);
 const t=new T.CanvasTexture(c),pm=new T.PMREMGenerator(R),env=pm.fromEquirectangular(t).texture;pm.dispose();
